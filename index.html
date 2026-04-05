@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1a3a5c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VetHospital" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>VetHospital</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #1a3a5c;
+      --teal: #0d9488;
+      --teal-light: #ccfbf1;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --indigo: #4f46e5;
+      --indigo-light: #e0e7ff;
+      --green: #16a34a;
+      --green-light: #dcfce7;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    
+    /* HEADER */
+    .header {
+      background: var(--navy);
+      color: white;
+      padding: 16px 16px 12px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 12px rgba(26,58,92,0.3);
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; }
+    .header-brand { display: flex; align-items: center; gap: 10px; }
+    .header-logo { font-size: 28px; }
+    .header-title { font-family: 'DM Serif Display', serif; font-size: 20px; letter-spacing: -0.3px; }
+    .header-sub { font-size: 11px; opacity: 0.6; margin-top: 1px; }
+    .header-sync { font-size: 11px; opacity: 0.7; text-align: right; }
+    .btn-add-main {
+      background: var(--teal); color: white; border: none; border-radius: 10px;
+      padding: 10px 16px; font-weight: 700; font-size: 14px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; display: flex; align-items: center; gap: 6px;
+    }
+
+    /* STATS */
+    .stats-bar {
+      display: flex; overflow-x: auto; gap: 8px; padding: 12px 16px;
+      scrollbar-width: none; background: var(--navy);
+      padding-bottom: 14px;
+    }
+    .stats-bar::-webkit-scrollbar { display: none; }
+    .stat-chip {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.12); border-radius: 20px;
+      padding: 6px 14px; cursor: pointer; white-space: nowrap;
+      border: 1.5px solid transparent; transition: all 0.2s;
+      color: rgba(255,255,255,0.8); font-size: 13px; font-weight: 500;
+    }
+    .stat-chip.active { background: white; color: var(--navy); border-color: white; }
+    .stat-chip .cnt { font-weight: 800; font-size: 15px; }
+
+    /* SEARCH */
+    .search-wrap { padding: 12px 16px 8px; }
+    .search-input {
+      width: 100%; padding: 11px 16px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: white;
+      font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--text);
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--teal); }
+
+    /* PATIENT LIST */
+    .list { padding: 4px 16px 100px; }
+    .patient-card {
+      background: white; border-radius: 14px; padding: 14px;
+      margin-bottom: 10px; cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border-left: 4px solid var(--border);
+      transition: transform 0.15s, box-shadow 0.15s;
+      animation: fadeUp 0.3s ease both;
+    }
+    .patient-card:active { transform: scale(0.98); }
+    @keyframes fadeUp { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform:none; } }
+    .card-top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .card-icon { font-size: 32px; line-height: 1; }
+    .card-info { flex: 1; }
+    .card-name { font-weight: 700; font-size: 16px; color: var(--text); }
+    .card-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .status-badge {
+      font-size: 11px; font-weight: 700; padding: 4px 10px;
+      border-radius: 20px; white-space: nowrap;
+    }
+    .card-diag { font-size: 13px; color: #475569; margin-bottom: 8px; }
+    .card-footer {
+      display: flex; justify-content: space-between;
+      font-size: 11px; color: var(--muted);
+      border-top: 1px solid #f1f5f9; padding-top: 8px;
+    }
+
+    /* EMPTY */
+    .empty { text-align: center; padding: 60px 20px; }
+    .empty-icon { font-size: 64px; margin-bottom: 12px; }
+    .empty-text { color: var(--muted); font-size: 14px; font-family: 'DM Serif Display', serif; font-style: italic; }
+
+    /* MODAL OVERLAY */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+      z-index: 200; display: flex; flex-direction: column;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+    .modal {
+      background: var(--bg); border-radius: 20px 20px 0 0;
+      margin-top: auto; max-height: 94vh;
+      overflow-y: auto; animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%) } to { transform: none } }
+    .modal-header {
+      background: white; padding: 16px; border-radius: 20px 20px 0 0;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--navy); }
+    .btn-close {
+      background: #f1f5f9; border: none; border-radius: 8px;
+      width: 32px; height: 32px; font-size: 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-body { padding: 16px; }
+
+    /* DETAIL */
+    .detail-hero {
+      background: white; border-radius: 14px; padding: 18px;
+      margin-bottom: 12px; display: flex; align-items: center; gap: 14px;
+    }
+    .detail-hero-icon { font-size: 52px; }
+    .detail-hero-name { font-family: 'DM Serif Display', serif; font-size: 24px; color: var(--navy); }
+    .detail-hero-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .detail-days { text-align: center; }
+    .detail-days-num { font-size: 36px; font-weight: 900; color: var(--teal); line-height: 1; }
+    .detail-days-label { font-size: 11px; color: var(--muted); }
+
+    .section-card { background: white; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+    .section-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+    .info-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f8fafc; }
+    .info-label { font-size: 12px; color: var(--muted); }
+    .info-value { font-size: 13px; font-weight: 600; color: var(--text); text-align: right; max-width: 60%; }
+
+    /* STATUS BUTTONS */
+    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .status-btn {
+      border: 2px solid; border-radius: 10px; padding: 10px 8px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; text-align: center;
+      transition: all 0.15s;
+    }
+
+    /* NOTES */
+    .note-item { padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    .note-date { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .note-text { font-size: 13px; color: var(--text); }
+    .note-input {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+      resize: none; margin-bottom: 8px; outline: none;
+    }
+    .note-input:focus { border-color: var(--teal); }
+
+    /* ACTION BUTTONS */
+    .action-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .btn-primary {
+      flex: 1; background: var(--teal); color: white; border: none;
+      border-radius: 12px; padding: 13px; font-weight: 700; font-size: 15px;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+    }
+    .btn-secondary {
+      background: #f1f5f9; color: var(--text); border: none;
+      border-radius: 12px; padding: 13px 16px; font-weight: 600; font-size: 14px;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+    }
+    .btn-danger {
+      background: var(--red-light); color: var(--red); border: none;
+      border-radius: 12px; padding: 13px 16px; font-weight: 600; font-size: 14px;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+    }
+    .btn-success {
+      background: var(--green-light); color: var(--green); border: none;
+      border-radius: 12px; padding: 13px 16px; font-weight: 600; font-size: 14px;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+    }
+
+    /* FORM */
+    .form-section { margin-bottom: 20px; }
+    .form-section-title {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+      padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .form-field { margin-bottom: 10px; }
+    .form-label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 5px; }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+      color: var(--text); background: white; outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--teal); }
+    .form-textarea { resize: vertical; min-height: 70px; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: white; padding: 10px 20px; border-radius: 20px;
+      font-size: 13px; font-weight: 600; z-index: 999;
+      animation: toastIn 0.3s ease, toastOut 0.3s ease 2s forwards;
+      white-space: nowrap;
+    }
+    @keyframes toastIn { from { opacity:0; transform: translateX(-50%) translateY(10px) } to { opacity:1; transform: translateX(-50%) translateY(0) } }
+    @keyframes toastOut { to { opacity:0 } }
+
+    /* LOADING */
+    .loading-screen {
+      position: fixed; inset: 0; background: var(--navy);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 999; color: white;
+    }
+    .loading-logo { font-size: 64px; margin-bottom: 16px; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+    .loading-title { font-family: 'DM Serif Display', serif; font-size: 28px; margin-bottom: 8px; }
+    .loading-sub { font-size: 13px; opacity: 0.6; }
+    .spinner { width: 32px; height: 32px; border: 3px solid rgba(255,255,255,0.2); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; margin-top: 24px; }
+    @keyframes spin { to { transform: rotate(360deg) } }
+  </style>
+</head>
+<body>
+
+<div class="loading-screen" id="loadingScreen">
+  <div class="loading-logo">🏥</div>
+  <div class="loading-title">VetHospital</div>
+  <div class="loading-sub">Bağlanıyor...</div>
+  <div class="spinner"></div>
+</div>
+
+<div id="app" style="display:none">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="header-brand">
+        <span class="header-logo">🏥</span>
+        <div>
+          <div class="header-title">VetHospital</div>
+          <div class="header-sub">Hospitalizasyon Takip</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="header-sync" id="syncStatus">⏳</div>
+        <button class="btn-add-main" onclick="openAddModal()">＋ Ekle</button>
+      </div>
+    </div>
+    <!-- STATS BAR -->
+    <div class="stats-bar" id="statsBar"></div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-wrap">
+    <input class="search-input" id="searchInput" placeholder="🔍  Hasta, sahip veya tanı ara..." oninput="renderList()" />
+  </div>
+
+  <!-- LIST -->
+  <div class="list" id="patientList"></div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="overlay" id="detailOverlay" style="display:none" onclick="closeDetail(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="detailTitle">Hasta Detayı</div>
+      <button class="btn-close" onclick="closeDetailModal()">✕</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="overlay" id="formOverlay" style="display:none" onclick="closeForm(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="formTitle">Yeni Hasta</div>
+      <button class="btn-close" onclick="closeFormModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section">
+        <div class="form-section-title">🐾 Hasta Bilgileri</div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Hasta Adı *</label>
+            <input class="form-input" id="fAd" placeholder="örn. Pamuq" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Tür</label>
+            <select class="form-select" id="fTur">
+              <option>Köpek</option><option>Kedi</option><option>Kuş</option>
+              <option>Tavşan</option><option>Hamster</option><option>Guinea Pig</option>
+              <option>Sürüngen</option><option>Diğer</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Yaş</label>
+            <input class="form-input" id="fYas" placeholder="örn. 3" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Kilo (kg)</label>
+            <input class="form-input" id="fKilo" placeholder="örn. 5.2" />
+          </div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">👤 Sahip Bilgileri</div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Sahip Adı</label>
+            <input class="form-input" id="fSahip" placeholder="Ad Soyad" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Telefon</label>
+            <input class="form-input" id="fTelefon" type="tel" placeholder="0555 000 0000" />
+          </div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">🏥 Klinik Bilgileri</div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Durum</label>
+            <select class="form-select" id="fStatus">
+              <option value="stabil">🟡 Stabil</option>
+              <option value="kritik">🔴 Kritik</option>
+              <option value="iyilesiyor">🟢 İyileşiyor</option>
+              <option value="taburcu">🔵 Taburcu Hazır</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Yatış Tarihi</label>
+            <input class="form-input" id="fYatisGun" type="date" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Tanı</label>
+          <input class="form-input" id="fTani" placeholder="Tanı bilgisi..." />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Tedavi Protokolü</label>
+          <textarea class="form-textarea" id="fTedavi" placeholder="Tedavi detayları..."></textarea>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Genel Notlar</label>
+          <textarea class="form-textarea" id="fNotlar" placeholder="Ek notlar..."></textarea>
+        </div>
+      </div>
+      <div class="action-row">
+        <button class="btn-secondary" onclick="closeFormModal()">İptal</button>
+        <button class="btn-primary" id="formSubmitBtn" onclick="submitForm()">Hasta Ekle</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, onValue, set, push, update, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCs-AwIwoTTvykakhiK85701QjUWx-jZCg",
+    authDomain: "vet-hospital-784e2.firebaseapp.com",
+    databaseURL: "https://vet-hospital-784e2-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "vet-hospital-784e2",
+    storageBucket: "vet-hospital-784e2.firebasestorage.app",
+    messagingSenderId: "878008439015",
+    appId: "1:878008439015:web:92201538567c0f26785242"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const patientsRef = ref(db, 'patients');
+
+  window._db = db;
+  window._ref = ref;
+  window._set = set;
+  window._push = push;
+  window._update = update;
+  window._remove = remove;
+  window._patientsRef = patientsRef;
+
+  // Real-time listener
+  onValue(patientsRef, (snapshot) => {
+    const data = snapshot.val() || {};
+    window._patients = Object.entries(data).map(([id, v]) => ({ id, ...v }));
+    window._patients.sort((a, b) => {
+      const order = { kritik: 0, stabil: 1, iyilesiyor: 2, taburcu: 3 };
+      return (order[a.status] ?? 9) - (order[b.status] ?? 9);
+    });
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('syncStatus').textContent = '✓ ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    window.renderList();
+    window.renderStats();
+    // refresh open detail if any
+    if (window._openPatientId) {
+      const p = window._patients.find(x => x.id === window._openPatientId);
+      if (p) window.renderDetail(p);
+    }
+  }, (error) => {
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('syncStatus').textContent = '⚠️ Bağlantı hatası';
+    window._patients = [];
+    window.renderList();
+    window.renderStats();
+  });
+</script>
+
+<script>
+  window._patients = [];
+  window._filterStatus = 'hepsi';
+  window._editingId = null;
+  window._openPatientId = null;
+
+  const STATUS = {
+    kritik:     { label: 'Kritik',        icon: '🔴', color: '#dc2626', bg: '#fee2e2', border: '#dc2626' },
+    stabil:     { label: 'Stabil',        icon: '🟡', color: '#d97706', bg: '#fef3c7', border: '#d97706' },
+    iyilesiyor: { label: 'İyileşiyor',    icon: '🟢', color: '#16a34a', bg: '#dcfce7', border: '#16a34a' },
+    taburcu:    { label: 'Taburcu Hazır', icon: '🔵', color: '#4f46e5', bg: '#e0e7ff', border: '#4f46e5' },
+  };
+  const SPECIES = { Köpek:'🐕', Kedi:'🐈', Kuş:'🐦', Tavşan:'🐇', Hamster:'🐹', 'Guinea Pig':'🐾', Sürüngen:'🦎', Diğer:'🐾' };
+
+  function daysSince(iso) {
+    if (!iso) return 0;
+    return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000));
+  }
+  function fmt(iso) {
+    if (!iso) return '-';
+    return new Date(iso).toLocaleDateString('tr-TR', { day:'2-digit', month:'2-digit', year:'numeric' });
+  }
+  function fmtTime(iso) {
+    if (!iso) return '';
+    return new Date(iso).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' });
+  }
+
+  window.renderStats = function() {
+    const p = window._patients;
+    const counts = {
+      hepsi: p.length,
+      kritik: p.filter(x => x.status==='kritik').length,
+      stabil: p.filter(x => x.status==='stabil').length,
+      iyilesiyor: p.filter(x => x.status==='iyilesiyor').length,
+      taburcu: p.filter(x => x.status==='taburcu').length,
+    };
+    const items = [
+      { key:'hepsi', label:'Tümü', icon:'📋' },
+      { key:'kritik', label:'Kritik', icon:'🔴' },
+      { key:'stabil', label:'Stabil', icon:'🟡' },
+      { key:'iyilesiyor', label:'İyileşiyor', icon:'🟢' },
+      { key:'taburcu', label:'Taburcu', icon:'🔵' },
+    ];
+    document.getElementById('statsBar').innerHTML = items.map(s =>
+      `<div class="stat-chip ${window._filterStatus===s.key?'active':''}" onclick="setFilter('${s.key}')">
+        ${s.icon} <span class="cnt">${counts[s.key]}</span> ${s.label}
+      </div>`
+    ).join('');
+  };
+
+  window.setFilter = function(f) {
+    window._filterStatus = f;
+    window.renderStats();
+    window.renderList();
+  };
+
+  window.renderList = function() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    let list = window._patients.filter(p => {
+      const matchQ = !q || p.ad?.toLowerCase().includes(q) || p.sahip?.toLowerCase().includes(q) || p.tani?.toLowerCase().includes(q);
+      const matchF = window._filterStatus === 'hepsi' || p.status === window._filterStatus;
+      return matchQ && matchF;
+    });
+
+    const el = document.getElementById('patientList');
+    if (list.length === 0) {
+      el.innerHTML = `<div class="empty"><div class="empty-icon">🐾</div><div class="empty-text">${window._patients.length===0?'Henüz hasta kaydı yok.<br>Yeni hasta ekleyin.':'Arama sonucu bulunamadı.'}</div></div>`;
+      return;
+    }
+    el.innerHTML = list.map((p, i) => {
+      const sc = STATUS[p.status] || STATUS.stabil;
+      const days = daysSince(p.yatisGun);
+      return `<div class="patient-card" style="border-left-color:${sc.color};animation-delay:${i*0.04}s" onclick="openDetail('${p.id}')">
+        <div class="card-top">
+          <span class="card-icon">${SPECIES[p.tur]||'🐾'}</span>
+          <div class="card-info">
+            <div class="card-name">${p.ad}</div>
+            <div class="card-meta">${p.tur} · ${p.yas||'-'} yaş · ${p.kilo||'-'} kg</div>
+          </div>
+          <span class="status-badge" style="background:${sc.bg};color:${sc.color}">${sc.icon} ${sc.label}</span>
+        </div>
+        <div class="card-diag">${p.tani||'<span style="color:#94a3b8;font-style:italic">Tanı belirtilmemiş</span>'}</div>
+        <div class="card-footer">
+          <span>👤 ${p.sahip||'-'}</span>
+          <span>📅 ${days} gün yatıyor</span>
+        </div>
+      </div>`;
+    }).join('');
+  };
+
+  window.openDetail = function(id) {
+    const p = window._patients.find(x => x.id === id);
+    if (!p) return;
+    window._openPatientId = id;
+    document.getElementById('detailTitle').textContent = p.ad;
+    renderDetail(p);
+    document.getElementById('detailOverlay').style.display = 'flex';
+  };
+
+  window.renderDetail = function(p) {
+    const sc = STATUS[p.status] || STATUS.stabil;
+    const days = daysSince(p.yatisGun);
+    const notlar = (p.notlarLog || []);
+
+    document.getElementById('detailBody').innerHTML = `
+      <div class="detail-hero">
+        <span class="detail-hero-icon">${SPECIES[p.tur]||'🐾'}</span>
+        <div style="flex:1">
+          <div class="detail-hero-name">${p.ad}</div>
+          <div class="detail-hero-meta">${p.tur} · ${p.yas||'-'} yaş · ${p.kilo||'-'} kg</div>
+          <div style="margin-top:8px">
+            <span class="status-badge" style="background:${sc.bg};color:${sc.color}">${sc.icon} ${sc.label}</span>
+          </div>
+        </div>
+        <div class="detail-days">
+          <div class="detail-days-num">${days}</div>
+          <div class="detail-days-label">gün yatıyor</div>
+        </div>
+      </div>
+
+      <!-- STATUS -->
+      <div class="section-card">
+        <div class="section-title">Durum Güncelle</div>
+        <div class="status-grid">
+          ${Object.entries(STATUS).map(([k,v]) => `
+            <button class="status-btn" style="background:${p.status===k?v.bg:'#f8fafc'};color:${p.status===k?v.color:'#94a3b8'};border-color:${p.status===k?v.border:'#e2e8f0'}"
+              onclick="updateStatus('${p.id}','${k}')">${v.icon} ${v.label}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- INFO -->
+      <div class="section-card">
+        <div class="section-title">Bilgiler</div>
+        ${infoRow('Sahip', p.sahip||'-')}
+        ${infoRow('Telefon', p.telefon ? `<a href="tel:${p.telefon}" style="color:var(--teal)">${p.telefon}</a>` : '-')}
+        ${infoRow('Yatış Tarihi', fmt(p.yatisGun))}
+        ${infoRow('Tanı', p.tani||'-')}
+        ${p.tedavi ? `<div style="padding:6px 0"><div class="info-label">Tedavi Protokolü</div><div style="font-size:13px;color:var(--text);margin-top:4px">${p.tedavi}</div></div>` : ''}
+        ${p.notlar ? `<div style="padding:6px 0"><div class="info-label">Genel Notlar</div><div style="font-size:13px;color:var(--text);margin-top:4px">${p.notlar}</div></div>` : ''}
+      </div>
+
+      <!-- NOTES -->
+      <div class="section-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div class="section-title" style="margin-bottom:0">📝 Günlük Notlar</div>
+          <button onclick="toggleNoteAdd('${p.id}')" style="background:var(--teal);color:white;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">+ Not</button>
+        </div>
+        <div id="noteAddArea" style="display:none;margin-bottom:12px">
+          <textarea class="note-input" id="noteText" rows="3" placeholder="Not yazın..."></textarea>
+          <button class="btn-primary" onclick="saveNote('${p.id}')">Kaydet</button>
+        </div>
+        ${notlar.length===0 ? '<div style="color:#94a3b8;font-size:13px;font-style:italic">Henüz not eklenmemiş.</div>' :
+          [...notlar].reverse().map(n => `
+            <div class="note-item">
+              <div class="note-date">${fmt(n.tarih)} ${fmtTime(n.tarih)}</div>
+              <div class="note-text">${n.text}</div>
+            </div>
+          `).join('')
+        }
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="action-row">
+        <button class="btn-secondary" onclick="openEditModal('${p.id}')">✏️ Düzenle</button>
+        ${p.status !== 'taburcu' ? `<button class="btn-success" onclick="dischargePatient('${p.id}')">✅ Taburcu</button>` : ''}
+        <button class="btn-danger" onclick="deletePatient('${p.id}')">🗑️</button>
+      </div>
+    `;
+  };
+
+  function infoRow(label, value) {
+    return `<div class="info-row"><span class="info-label">${label}</span><span class="info-value">${value}</span></div>`;
+  }
+
+  window.toggleNoteAdd = function(id) {
+    const area = document.getElementById('noteAddArea');
+    area.style.display = area.style.display === 'none' ? 'block' : 'none';
+  };
+
+  window.saveNote = async function(id) {
+    const text = document.getElementById('noteText').value.trim();
+    if (!text) return;
+    const p = window._patients.find(x => x.id === id);
+    if (!p) return;
+    const notlarLog = [...(p.notlarLog || []), { text, tarih: new Date().toISOString() }];
+    await window._update(window._ref(window._db, `patients/${id}`), { notlarLog });
+    toast('Not kaydedildi ✓');
+  };
+
+  window.updateStatus = async function(id, status) {
+    await window._update(window._ref(window._db, `patients/${id}`), { status });
+    toast('Durum güncellendi ✓');
+  };
+
+  window.dischargePatient = async function(id) {
+    if (!confirm('Hasta taburcu edilsin mi?')) return;
+    await window._update(window._ref(window._db, `patients/${id}`), { status: 'taburcu', taburchuTarihi: new Date().toISOString() });
+    toast('Hasta taburcu edildi ✓');
+  };
+
+  window.deletePatient = async function(id) {
+    if (!confirm('Bu hasta kaydı kalıcı olarak silinsin mi?')) return;
+    await window._remove(window._ref(window._db, `patients/${id}`));
+    closeDetailModal();
+    toast('Hasta kaydı silindi');
+  };
+
+  window.closeDetail = function(e) {
+    if (e.target === document.getElementById('detailOverlay')) closeDetailModal();
+  };
+  window.closeDetailModal = function() {
+    document.getElementById('detailOverlay').style.display = 'none';
+    window._openPatientId = null;
+  };
+
+  // FORM
+  window.openAddModal = function() {
+    window._editingId = null;
+    document.getElementById('formTitle').textContent = 'Yeni Hasta Ekle';
+    document.getElementById('formSubmitBtn').textContent = 'Hasta Ekle';
+    document.getElementById('fAd').value = '';
+    document.getElementById('fTur').value = 'Köpek';
+    document.getElementById('fYas').value = '';
+    document.getElementById('fKilo').value = '';
+    document.getElementById('fSahip').value = '';
+    document.getElementById('fTelefon').value = '';
+    document.getElementById('fStatus').value = 'stabil';
+    document.getElementById('fYatisGun').value = new Date().toISOString().split('T')[0];
+    document.getElementById('fTani').value = '';
+    document.getElementById('fTedavi').value = '';
+    document.getElementById('fNotlar').value = '';
+    document.getElementById('formOverlay').style.display = 'flex';
+  };
+
+  window.openEditModal = function(id) {
+    const p = window._patients.find(x => x.id === id);
+    if (!p) return;
+    window._editingId = id;
+    document.getElementById('formTitle').textContent = 'Hasta Düzenle';
+    document.getElementById('formSubmitBtn').textContent = 'Güncelle';
+    document.getElementById('fAd').value = p.ad || '';
+    document.getElementById('fTur').value = p.tur || 'Köpek';
+    document.getElementById('fYas').value = p.yas || '';
+    document.getElementById('fKilo').value = p.kilo || '';
+    document.getElementById('fSahip').value = p.sahip || '';
+    document.getElementById('fTelefon').value = p.telefon || '';
+    document.getElementById('fStatus').value = p.status || 'stabil';
+    document.getElementById('fYatisGun').value = p.yatisGun || '';
+    document.getElementById('fTani').value = p.tani || '';
+    document.getElementById('fTedavi').value = p.tedavi || '';
+    document.getElementById('fNotlar').value = p.notlar || '';
+    document.getElementById('formOverlay').style.display = 'flex';
+    closeDetailModal();
+  };
+
+  window.submitForm = async function() {
+    const ad = document.getElementById('fAd').value.trim();
+    if (!ad) { alert('Hasta adı zorunludur.'); return; }
+    const data = {
+      ad, tur: document.getElementById('fTur').value,
+      yas: document.getElementById('fYas').value,
+      kilo: document.getElementById('fKilo').value,
+      sahip: document.getElementById('fSahip').value,
+      telefon: document.getElementById('fTelefon').value,
+      status: document.getElementById('fStatus').value,
+      yatisGun: document.getElementById('fYatisGun').value,
+      tani: document.getElementById('fTani').value,
+      tedavi: document.getElementById('fTedavi').value,
+      notlar: document.getElementById('fNotlar').value,
+    };
+    if (window._editingId) {
+      const existing = window._patients.find(x => x.id === window._editingId);
+      await window._update(window._ref(window._db, `patients/${window._editingId}`), data);
+      toast('Hasta güncellendi ✓');
+    } else {
+      data.kayitTarihi = new Date().toISOString();
+      data.notlarLog = [];
+      await window._push(window._patientsRef, data);
+      toast('Hasta eklendi ✓');
+    }
+    closeFormModal();
+  };
+
+  window.closeForm = function(e) {
+    if (e.target === document.getElementById('formOverlay')) closeFormModal();
+  };
+  window.closeFormModal = function() {
+    document.getElementById('formOverlay').style.display = 'none';
+  };
+
+  function toast(msg) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2600);
+  }
+
+  // Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>

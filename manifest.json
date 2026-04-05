@@ -1,0 +1,26 @@
+{
+  "name": "VetHospital - Hospitalizasyon Takip",
+  "short_name": "VetHospital",
+  "description": "Veteriner kliniği hospitalizasyon takip sistemi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a3a5c",
+  "theme_color": "#1a3a5c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://api.iconify.design/noto:hospital.svg?width=192&height=192",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://api.iconify.design/noto:hospital.svg?width=512&height=512",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["medical", "productivity"],
+  "lang": "tr"
+}
